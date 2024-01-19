@@ -6,7 +6,9 @@ It is important to install docker from [this instructions](https://docs.docker.c
 
 ## Postgresql configuration
 We use the following command:
-`sudo docker run --rm -v /var/lib/postgresql/data:/var/lib/postgresql/data -p 5432:5432 --name postgres -e POSTGRES_PASSWORD=[MyPassword] -d postgres`
+```
+sudo docker run --rm -v /var/lib/postgresql/data:/var/lib/postgresql/data -p 5432:5432 --name postgres -e POSTGRES_PASSWORD=[MyPassword] -d postgres
+```
 
 In this way, the data will persist in the host machine directory `/var/lib/postgresql/data`.
 
@@ -32,3 +34,10 @@ We make our first migration and seeding with the following command:
 `npx prisma migrate dev`
 
 The seeding is vital for having an initial **admin** company and a user of this company in order to be able to login into the site. Then, that user can create companies and other users.
+
+# PM2 and Nginx
+The application needs to be served by HTTPS as a requirement of the [Auth.js](https://authjs.dev/) library. Nginx plays a great role for this setup.
+
+```
+pm2 start index.js --name fleet -- --port 3000 
+```
