@@ -1,6 +1,11 @@
-# Database
-For the database we will be using postgresql on a docker image with the following command:
+# Database server
+For the database we will be using postgresql on a docker image.
 
+## Docker installation
+It is important to install docker from [this instructions](https://docs.docker.com/engine/install/ubuntu/) and not from **snap** in order to be able to persist data.
+
+## Postgresql configuration
+We use the following command:
 `sudo docker run --rm -v /var/lib/postgresql/data:/var/lib/postgresql/data -p 5432:5432 --name postgres -e POSTGRES_PASSWORD=[MyPassword] -d postgres`
 
 In this way, the data will persist in the host machine directory `/var/lib/postgresql/data`.
@@ -21,3 +26,9 @@ local   replication     all                                     scram-sha-256
 host    replication     all             127.0.0.1/32            scram-sha-256
 host    replication     all             ::1/128                 scram-sha-256
 ```
+## Data migration
+We make our first migration and seeding with the following command:
+
+`npx prisma migrate dev`
+
+The seeding is vital for having an initial **admin** company and a user of this company in order to be able to login into the site. Then, that user can create companies and other users.
