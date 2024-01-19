@@ -7,7 +7,7 @@ It is important to install docker from [this instructions](https://docs.docker.c
 ## Postgresql configuration
 We use the following command:
 ```
-sudo docker run --rm -v /var/lib/postgresql/data:/var/lib/postgresql/data -p 5432:5432 --restart=always --name postgres -e POSTGRES_PASSWORD=[MyPassword] -d postgres
+sudo docker run -v /var/lib/postgresql/data:/var/lib/postgresql/data -p 5432:5432 --restart=always --name postgres -e POSTGRES_PASSWORD=[MyPassword] -d postgres
 ```
 
 In this way, the data will persist in the host machine directory `/var/lib/postgresql/data`.
