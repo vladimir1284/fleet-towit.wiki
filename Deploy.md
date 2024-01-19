@@ -28,6 +28,16 @@ local   replication     all                                     scram-sha-256
 host    replication     all             127.0.0.1/32            scram-sha-256
 host    replication     all             ::1/128                 scram-sha-256
 ```
+## Building the code
+We need to clone the repo, install the dependencies and build. 
+```
+git clone https://github.com/vladimir1284/fleet-towit
+cd fleet-towit
+pnpm install
+pnpm dev
+```
+Finally we run the dev server to make sure that everything is ok.
+
 ## Data migration
 We make our first migration and seeding with the following command:
 
@@ -39,5 +49,7 @@ The seeding is vital for having an initial **admin** company and a user of this 
 The application needs to be served by HTTPS as a requirement of the [Auth.js](https://authjs.dev/) library. Nginx plays a great role for this setup.
 
 ```
+cd fleet-towit/build/
 pm2 start index.js --name fleet -- --port 3000 
 ```
+We need to configure the SSL certificate as explained [here](https://www.digitalocean.com/community/tutorials/how-to-secure-nginx-with-let-s-encrypt-on-ubuntu-22-04).
