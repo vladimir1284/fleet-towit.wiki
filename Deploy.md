@@ -86,5 +86,25 @@ server {
 }
 
 ```
+and 
+```
+# /etc/nginx/sites-available/pgadmin
+server {
+    server_name  pgadmin.crabdance.com;
+    index index.html index.htm;
+    access_log /var/log/nginx/nodeapp.log;
+    error_log  /var/log/nginx/nodeapp-error.log error;
 
-We need to configure the SSL certificate as explained [here](https://www.digitalocean.com/community/tutorials/how-to-secure-nginx-with-let-s-encrypt-on-ubuntu-22-04).
+    location / {
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header Host $http_host;
+        proxy_pass http://127.0.0.1:5050;
+        proxy_redirect off;
+    }
+}
+
+```
+
+We need to configure the SSL certificate for each subdomain as explained [here](https://www.digitalocean.com/community/tutorials/how-to-secure-nginx-with-let-s-encrypt-on-ubuntu-22-04).
