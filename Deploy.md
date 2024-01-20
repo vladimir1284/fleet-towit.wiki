@@ -28,6 +28,20 @@ local   replication     all                                     scram-sha-256
 host    replication     all             127.0.0.1/32            scram-sha-256
 host    replication     all             ::1/128                 scram-sha-256
 ```
+### Installing PgAdmin 4
+We must follow [this tutorial](https://medium.com/@marvinjungre/get-postgresql-and-pgadmin-4-up-and-running-with-docker-4a8d81048aea) for setting up PgAdmin 4 to manage the database.
+The execution line is:
+```
+sudo docker run --restart=always --name pgadmin-container -p 5050:80 -e PGADMIN_DEFAULT_EMAIL=vladimir.rdguez@gmail.com -e PGADMIN_DEFAULT_PASSWORD=[MyPassword] -d dpage/pgadmin4
+
+```
+We also need to configure a reverse proxy for this service as explained in the next session.
+
+In order to access the database, the IP address of the postgres container should be queried as follows:
+```
+sudo docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' postgres
+```
+
 ## Building the code
 We need to clone the repo, install the dependencies and build. 
 ```
@@ -52,4 +66,25 @@ The application needs to be served by HTTPS as a requirement of the [Auth.js](ht
 cd fleet-towit/build/
 pm2 start index.js --name fleet -- --port 3000 
 ```
+The nginx configuration files need are:
+```
+# /etc/nginx/sites-available/fleet
+server {
+    server_name  fleet.crabdance.com;
+    index index.html index.htm;
+    access_log /var/log/nginx/nodeapp.log;
+    error_log  /var/log/nginx/nodeapp-error.log error;
+
+    location / {
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header Host $http_host;
+        proxy_pass http://127.0.0.1:3000;
+        proxy_redirect off;
+    }
+}
+
+```
+
 We need to configure the SSL certificate as explained [here](https://www.digitalocean.com/community/tutorials/how-to-secure-nginx-with-let-s-encrypt-on-ubuntu-22-04).
