@@ -98,11 +98,10 @@ module.exports = {
 }
 
 ```
+Then we can start the service with:
 ```
 pm2 start
 ```
-
-
 The application needs to be served by HTTPS as a requirement of the [Auth.js](https://authjs.dev/) library. Nginx plays a great role for this setup. The nginx configuration file is:
 
 ```
@@ -125,4 +124,37 @@ server {
 
 ```
 
+We need to configure the SSL certificate as explained [here](https://www.digitalocean.com/community/tutorials/how-to-secure-nginx-with-let-s-encrypt-on-ubuntu-22-04).
+
+# Data Storage
+[MinIO](https://min.io/) is an open source distributed object storage server S3 compatible.We run MinIO using docker as explained [here](https://github.com/minio/minio/blob/master/docs/docker/README.md), with the following line:
+
+```
+sudo docker run -d  -p 9000:9000   -p 9001:9001   --name minio1   -v ~/minio/data:/data   -e "MINIO_ROOT_USER=[USER]"   -e "MINIO_ROOT_PASSWORD=[PASSWORD]"   quay.io/minio/minio server /data --console-address ":9001"
+```
+The following configuration allows access to the web interface from outside and serves statics files in the bucket **develop** in the minios3.crabdance.com/develop url.
+```
+# /etc/nginx/sites-available/minio 
+server {
+    server_name  minios3.crabdance.com;
+    index index.html index.htm;
+    access_log /var/log/nginx/nodeapp.log;
+    error_log  /var/log/nginx/nodeapp-error.log error;
+
+    location / {
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header Host $http_host;
+        proxy_pass http://127.0.0.1:9001;
+        proxy_redirect off;
+    }
+   
+    location /develop {
+        #rewrite ^/$ /develop/index.html break;
+        proxy_set_header Host $http_host;
+        proxy_pass http://localhost:9000/develop/;
+    }
+}
+```
 We need to configure the SSL certificate as explained [here](https://www.digitalocean.com/community/tutorials/how-to-secure-nginx-with-let-s-encrypt-on-ubuntu-22-04).
